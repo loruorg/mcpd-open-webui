@@ -4,7 +4,7 @@ This filter function records each chat turn of [Open WebUI](https://github.com/o
 [mcpd](https://mcpd.sh): the question, every model call with its prompt, answer, tokens and time, the tool calls, and
 the texts that were looked up.
 
-![A recorded chat turn in mcpd: a model call, two tool calls and the last model call on a time line](https://raw.githubusercontent.com/loruorg/mcpd-open-webui/main/store/run.png)
+![A recorded chat turn in mcpd: three model calls, with the tool calls get_order and get_tracking between them, on a time line](https://raw.githubusercontent.com/loruorg/mcpd-open-webui/main/store/run.png)
 
 mcpd is open source. It runs on your own server as one binary, or [hosted](https://mcpd.sh/app).
 
