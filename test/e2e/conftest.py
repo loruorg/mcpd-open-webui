@@ -93,16 +93,14 @@ class OpenWebUI:
             "ENABLE_OLLAMA_API": "false",
             "OPENAI_API_BASE_URLS": f"{model.url}/v1",
             "OPENAI_API_KEYS": "stub",
-            "RAG_EMBEDDING_ENGINE": "openai",
-            "RAG_OPENAI_API_BASE_URL": f"{model.url}/v1",
-            "RAG_OPENAI_API_KEY": "stub",
+            "BYPASS_EMBEDDING_AND_RETRIEVAL": "true",
             "WEBUI_SECRET_KEY": "secret-of-the-test",
             "OFFLINE_MODE": "true",
             "ANONYMIZED_TELEMETRY": "false",
             **json.loads(os.environ.get("OPEN_WEBUI_ENV", "{}")),
         }
         given = [part for key, value in env.items() for part in ("-e", f"{key}={value}")]
-        docker = ["docker", "run", "--rm", "-d", "--network", "host", "--name", self.name, *given, IMAGE]
+        docker = ["docker", "run", "-d", "--network", "host", "--name", self.name, *given, IMAGE]
         subprocess.run(docker, check=True, stdout=subprocess.DEVNULL)
 
         def up():

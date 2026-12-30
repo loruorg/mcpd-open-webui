@@ -55,13 +55,6 @@ class Model(ThreadingHTTPServer):
 
             def do_POST(self):
                 asked = json.loads(self.rfile.read(int(self.headers["content-length"])))
-                if self.path.endswith("/embeddings"):
-                    texts = asked["input"] if isinstance(asked["input"], list) else [asked["input"]]
-                    data = [{"index": i, "embedding": [1.0, 0.5, 0.25]} for i in range(len(texts))]
-                    self.reply(
-                        {"object": "list", "data": data, "model": "stub", "usage": {"prompt_tokens": 1}}
-                    )
-                    return
                 server.seen.append(asked)
                 server.answer(self, asked)
 

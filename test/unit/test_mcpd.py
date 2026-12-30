@@ -1,7 +1,9 @@
 import asyncio
 import json
 import logging
+import sys
 import time
+import types
 
 import pytest
 
@@ -196,6 +198,33 @@ def test_a_task_that_ends_without_an_outlet(function, mcpd, monkeypatch):
 
     play(function, scene)
     assert mcpd.one("chat")["error"]["message"] == "The model gave no answer"
+
+
+def test_the_reason_of_a_refusal_comes_from_the_chat(function, mcpd, monkeypatch):
+    monkeypatch.setattr(function, "GRACE", 0.05)
+    chat = Chat(function, mcpd)
+
+    class Chats:
+        @staticmethod
+        async def get_message_by_id_and_message_id(chat_id, message_id):
+            assert (chat_id, message_id) == ("c-1", "m-1")
+            return {"error": {"content": "the model is overloaded"}}
+
+    for name in ("open_webui", "open_webui.models", "open_webui.models.chats"):
+        monkeypatch.setitem(sys.modules, name, types.ModuleType(name))
+    sys.modules["open_webui.models.chats"].Chats = Chats
+
+    async def turn():
+        await chat.inlet()
+        await chat.request()
+
+    async def scene():
+        await asyncio.create_task(turn())
+        await asyncio.sleep(0.2)
+
+    play(function, scene)
+    for name in ("chat", "model_call"):
+        assert mcpd.one(name)["error"]["message"] == "the model is overloaded"
 
 
 def test_an_answer_without_a_stream(function, mcpd):

@@ -64,7 +64,7 @@ def test_a_refused_call(webui):
     webui.ask("case:refused now")
     (run,) = webui.runs()
     assert run.root["status"] == "error"
-    print(json.dumps(run.root["error"]))
+    assert "the stub refused this" in run.root["error"]["message"]
 
 
 def test_two_chats_at_once(webui):
@@ -157,7 +157,7 @@ def test_a_file_in_the_chat(webui):
     request = urllib.request.Request(f"{webui.url}/api/v1/files/?process=true", body.encode(), headers)
     with urllib.request.urlopen(request, timeout=60) as response:
         file = json.load(response)
-    until(lambda: webui.api(f"v1/files/{file['id']}/process/status").get("status") == "completed", 30)
+    assert until(lambda: webui.api(f"v1/files/{file['id']}/process/status").get("status") == "completed", 30)
     item = {"type": "file", "id": file["id"], "name": "faq.txt", "file": file, "status": "uploaded"}
     webui.ask("case:plain when do you ship?", files=[item])
     (run,) = webui.runs()

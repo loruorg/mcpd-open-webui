@@ -92,6 +92,7 @@ class Filter:
         self.valves = self.Valves()
         self._turns: OrderedDict[str, Turn] = OrderedDict()
         self._ended: OrderedDict[str, None] = OrderedDict()
+        self._late: set[asyncio.Task] = set()
 
     async def inlet(self, body, __user__=None, __metadata__=None, __model__=None):
         try:
@@ -160,14 +161,19 @@ class Filter:
             elif error := task.exception():
                 self._drop(turn, "error", error)
             else:
-                # The outlet can still be on its way in a task of its own.
-                asyncio.get_running_loop().call_later(GRACE, self._drop, turn)
+                late = asyncio.get_running_loop().create_task(self._unanswered(turn))
+                self._late.add(late)  # a task that nobody holds can vanish
+                late.add_done_callback(self._late.discard)
         except Exception:
             _fault()
 
-    def _drop(
-        self, turn: "Turn", status: Optional[str] = None, error: Optional[BaseException] = None
-    ) -> None:
+    async def _unanswered(self, turn: "Turn") -> None:
+        """The outlet can still be on its way in a task of its own. If not, the chat knows what went wrong."""
+        await asyncio.sleep(GRACE)
+        if self._turns.get(turn.key) is turn:
+            self._drop(turn, error=await _error_in_chat(turn.metadata))
+
+    def _drop(self, turn: "Turn", status: Optional[str] = None, error: Any = None) -> None:
         if self._turns.get(turn.key) is turn:
             turn.closed(time.time(), status, error)
             self._forget(turn)
@@ -371,7 +377,7 @@ class Turn:
         call = self.calls[-1] if self.calls else None
         heard = call is not None and call.last is not None
         if status is None:
-            status = "ok" if heard and call.finish else "cancelled" if heard else "error"
+            status = "error" if error or not heard else "ok" if call.finish else "cancelled"
         if call:
             if status == "error" and call.error is None and not call.finish:
                 call.error = error or "The model gave no answer"
@@ -503,6 +509,19 @@ def _key(metadata) -> str:
 def trace_of(chat_id, message_id) -> str:
     """The trace of an answer, which the function for feedback works out in the same way."""
     return hashlib.sha256(f"open-webui:{chat_id}:{message_id}".encode()).hexdigest()[:32]
+
+
+async def _error_in_chat(metadata) -> Any:
+    """The refusal of a provider passes no hook. Open WebUI keeps it with the message, where the user reads it."""
+    try:
+        from open_webui.models.chats import Chats
+
+        chat, message = metadata.get("chat_id"), metadata.get("message_id")
+        saved = await Chats.get_message_by_id_and_message_id(chat, message) if chat and message else None
+        error = (saved or {}).get("error")
+        return error.get("content") or error if isinstance(error, dict) else error
+    except Exception:
+        return None
 
 
 _faults: set[str] = set()
