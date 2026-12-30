@@ -2,7 +2,7 @@
 
 This filter function records each chat turn of [Open WebUI](https://github.com/open-webui/open-webui) in
 [mcpd](https://mcpd.sh): the question, every model call with its prompt, answer, tokens and time, the tool calls, and
-the sources that were looked up.
+the texts that were looked up.
 
 ![A recorded chat turn in mcpd: a model call, two tool calls and the last model call on a time line](https://raw.githubusercontent.com/loruorg/mcpd-open-webui/main/store/run.png)
 
@@ -10,7 +10,7 @@ mcpd is open source. It runs on your own server as one binary, or [hosted](https
 
 ## Install
 
-You need Open WebUI 0.11.2 or later, and an admin account on it.
+You need Open WebUI 0.11.3 or later, and an admin account on it.
 
 1. Start mcpd where Open WebUI can reach it, or take the endpoint and an ingest key from the hosted app:
 
@@ -61,7 +61,8 @@ One answer is one trace.
 - Each model call: the base model, the whole prompt, the answer with its reasoning, stop reason, time to the first token,
   and tokens with the cached and the reasoning tokens. mcpd works out the cost from its price book.
 - Each tool call: input, output and error.
-- What Open WebUI looked up before the first call, such as attached files, with the texts and their scores.
+- What Open WebUI looked up before the first call, with the texts and their scores. That is how files and knowledge work
+  in Legacy function calling. In Native mode the model reads them with tools, and those are tool calls.
 - A stopped answer is cancelled and keeps the text that was there. A refused call has the error.
 - With the second function, the thumbs with their reason and comment.
 

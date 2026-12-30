@@ -5,7 +5,7 @@ author_url: https://mcpd.sh/integrations/open-webui
 git_url: https://github.com/loruorg/mcpd-open-webui
 version: 0.1.0
 license: Apache-2.0
-required_open_webui_version: 0.11.2
+required_open_webui_version: 0.11.3
 description: Records each chat turn as a trace in mcpd: every model call with its prompt, answer, tokens and time, the tool calls and the sources. mcpd is open source, on your own server or hosted.
 """
 

@@ -5,7 +5,7 @@ author_url: https://mcpd.sh/integrations/open-webui
 git_url: https://github.com/loruorg/mcpd-open-webui
 version: 0.1.0
 license: Apache-2.0
-required_open_webui_version: 0.11.2
+required_open_webui_version: 0.11.3
 description: Puts each thumbs up and thumbs down on the answer's trace in mcpd. It works together with the function mcpd, which records the chats, and uses its settings.
 """
 

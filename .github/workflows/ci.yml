@@ -37,7 +37,7 @@ jobs:
       fail-fast: false
       matrix:
         # The oldest version that the functions allow, the one they were made with, and the newest.
-        version: [v0.11.2-slim, v0.14.3-slim, main-slim]
+        version: [v0.11.3-slim, v0.14.3-slim, main-slim]
     services:
       mcpd:
         image: ghcr.io/loruorg/mcpd

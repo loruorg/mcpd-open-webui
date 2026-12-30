@@ -144,6 +144,7 @@ def test_a_real_mcpd_with_a_key(webui):
 
 
 def test_a_file_in_the_chat(webui):
+    """In Legacy mode Open WebUI looks the file up. In Native mode the model reads it with a tool."""
     boundary = "----mcpd"
     text = "We ship each order on Friday. " * 5
     disposition = 'Content-Disposition: form-data; name="file"; filename="faq.txt"'
@@ -159,7 +160,7 @@ def test_a_file_in_the_chat(webui):
         file = json.load(response)
     assert until(lambda: webui.api(f"v1/files/{file['id']}/process/status").get("status") == "completed", 30)
     item = {"type": "file", "id": file["id"], "name": "faq.txt", "file": file, "status": "uploaded"}
-    webui.ask("case:plain when do you ship?", files=[item])
+    webui.ask("case:plain when do you ship?", files=[item], params={"function_calling": "legacy"})
     (run,) = webui.runs()
     print([span["name"] for span in run.spans])
     (found,) = run.named("retrieval")
