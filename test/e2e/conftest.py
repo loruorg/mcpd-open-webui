@@ -158,11 +158,17 @@ class OpenWebUI:
             **more,
         }
         started = self.api("chat/completions", body)
-        print("started", started)
+        self.started = started
         chat = chat or started["chat_id"]
         if wait:
             assert until(lambda: self.answer(chat, answer).get("done"), 60), self.log()[-5000:]
         return chat, answer
+
+    def stop(self, chat):
+        if tasks := self.started.get("task_ids"):  # before 0.14
+            self.api(f"tasks/stop/{tasks[0]}", {})
+        else:
+            self.api(f"v1/chats/{chat}/runs/cancel", {})
 
     def answer(self, chat, message):
         found = self.api(f"v1/chats/{chat}")

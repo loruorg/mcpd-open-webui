@@ -52,7 +52,7 @@ def test_a_stopped_answer(webui, model):
     chat, _ = webui.ask("case:slow count", wait=False)
     assert until(lambda: any("case:slow count" in json.dumps(asked) for asked in model.seen))
     time.sleep(2)
-    webui.api(f"v1/chats/{chat}/runs/cancel", {})
+    webui.stop(chat)
     (run,) = webui.runs()
     assert run.root["status"] == "cancelled"
     (answer,) = run.named("model_call")
@@ -61,7 +61,7 @@ def test_a_stopped_answer(webui, model):
 
 
 def test_a_refused_call(webui):
-    webui.ask("case:refused now")
+    webui.ask("case:refused now", wait=False)
     (run,) = webui.runs()
     assert run.root["status"] == "error"
     assert "the stub refused this" in run.root["error"]["message"]
