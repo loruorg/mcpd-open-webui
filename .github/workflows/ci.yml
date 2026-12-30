@@ -1,0 +1,68 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # A new Open WebUI can change how it calls a filter.
+  schedule:
+    - cron: "23 5 * * 3"
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    name: Lint and unit tests on Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.14"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv venv && uv pip install -r test/requirements.txt
+      - run: uv run --no-project ruff check .
+      - run: uv run --no-project ruff format --check .
+      - run: uv run --no-project pytest
+  open-webui:
+    name: Open WebUI ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest version that the functions allow, the one they were made with, and the newest.
+        version: [v0.11.2-slim, v0.14.3-slim, main-slim]
+    services:
+      mcpd:
+        image: ghcr.io/loruorg/mcpd
+        ports:
+          - 4317
+      locked:
+        image: ghcr.io/loruorg/mcpd
+        env:
+          MCPD_INGEST_KEYS: right-key-of-the-test
+        ports:
+          - 4317
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+      - run: uv venv && uv pip install -r test/requirements.txt
+      - run: docker pull --quiet ghcr.io/open-webui/open-webui:${{ matrix.version }}
+      - run: uv run --no-project pytest -c test/e2e/pytest.ini test/e2e -v --durations=0
+        env:
+          OPEN_WEBUI_IMAGE: ghcr.io/open-webui/open-webui:${{ matrix.version }}
+          MCPD_TEST_ENDPOINT: http://127.0.0.1:${{ job.services.mcpd.ports['4317'] }}
+          MCPD_TEST_LOCKED_ENDPOINT: http://127.0.0.1:${{ job.services.locked.ports['4317'] }}
+          KEEP_RUNS: ${{ runner.temp }}/runs
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: runs-${{ matrix.version }}
+          path: ${{ runner.temp }}/runs
+          retention-days: 7
