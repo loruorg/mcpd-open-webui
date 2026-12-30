@@ -167,5 +167,14 @@ def test_a_file_in_the_chat(webui):
     assert "Friday" in json.dumps(found["output"])
 
 
+def test_import_from_url(webui):
+    """The addresses of the README, with GitHub's page for the file."""
+    for name, kind in (("mcpd", "Filter"), ("mcpd_feedback", "Event")):
+        url = f"https://github.com/loruorg/mcpd-open-webui/blob/main/functions/{name}.py"
+        found = webui.api("v1/functions/load/url", {"url": url})
+        assert found["name"] == name
+        assert f"class {kind}:" in found["content"]
+
+
 def test_the_log_has_no_faults(webui):
     assert "a step was not recorded" not in webui.log()
