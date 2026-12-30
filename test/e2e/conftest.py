@@ -94,6 +94,7 @@ class OpenWebUI:
             "OPENAI_API_BASE_URLS": f"{model.url}/v1",
             "OPENAI_API_KEYS": "stub",
             "BYPASS_EMBEDDING_AND_RETRIEVAL": "true",
+            "DEFAULT_MODEL_METADATA": '{"capabilities": {"usage": true}}',
             "WEBUI_SECRET_KEY": "secret-of-the-test",
             "OFFLINE_MODE": "true",
             "ANONYMIZED_TELEMETRY": "false",

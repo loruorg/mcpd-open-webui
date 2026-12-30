@@ -31,6 +31,9 @@ You need Open WebUI 0.11.3 or later, and an admin account on it.
 4. Turn the function on. In its ⋯ menu, turn on Global to record every model, or pick it in the Filters row of single
    models under Workspace > Models.
 
+5. In Settings > Models, open Model Defaults and turn on Usage. Without it, Open WebUI does not ask providers for token
+   counts, and most send none.
+
 There are no packages to install.
 
 For thumbs up and thumbs down, import a second function in the same way and turn it on. It uses the settings of the
@@ -61,8 +64,8 @@ One answer is one trace.
 - Each model call: the base model, the whole prompt, the answer with its reasoning, stop reason, time to the first token,
   and tokens with the cached and the reasoning tokens. mcpd works out the cost from its price book.
 - Each tool call: input, output and error.
-- What Open WebUI looked up before the first call, with the texts and their scores. That is how files and knowledge work
-  in Legacy function calling. In Native mode the model reads them with tools, and those are tool calls.
+- What Open WebUI looked up before the first call, with the texts and their scores, when Preload files is on. When it is
+  off, which is the default, the model reads files with tools, and those are tool calls.
 - A stopped answer is cancelled and keeps the text that was there. A refused call has the error.
 - With the second function, the thumbs with their reason and comment.
 
@@ -71,7 +74,7 @@ Answers of one chat share a thread, so mcpd shows them as a conversation. Calls 
 Some limits:
 
 - Open WebUI has no hook for a tool. All tools of one model call get the time between that call and the next one.
-- Tokens are what the provider reports. Some need Usage turned on in the model's capabilities.
+- Tokens are what the provider reports, see step 5.
 - Titles, tags and follow-up questions do not pass through filters, so they are not recorded.
 - A prompt over 256,000 characters loses its oldest messages, and a single text is cut at 64,000.
 

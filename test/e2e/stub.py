@@ -127,7 +127,8 @@ class Model(ThreadingHTTPServer):
             if tools:
                 delta({"tool_calls": tools})
             delta({}, finish)
-            send(choices=[], usage=usage)
+            if (asked.get("stream_options") or {}).get("include_usage"):
+                send(choices=[], usage=usage)
             request.wfile.write(b"data: [DONE]\n\n")
         except OSError:
             pass  # the answer was stopped
