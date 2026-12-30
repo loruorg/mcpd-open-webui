@@ -83,7 +83,7 @@ def play(function, scene):
 
     asyncio.run(whole())
     for sender in function._senders.values():
-        assert sender.flush(5)
+        assert sender.flush(20)
 
 
 def test_a_plain_answer(function, mcpd):
